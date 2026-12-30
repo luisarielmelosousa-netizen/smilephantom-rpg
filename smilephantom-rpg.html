@@ -354,10 +354,10 @@ body.lefty #btns{right:auto;left:calc(12px + env(safe-area-inset-left,0px))}
 
 <div class="modal hidden" id="feedbackModal"><div class="panel">
   <h2>💬 FEEDBACK</h2>
-  <p>Manda sua ideia, elogio ou bug pro SmilePhantom! Compartilha daqui ou copia o texto e cola nos comentários do canal. 📤</p>
+  <p>Escreve o que você quer no jogo ou o que está acontecendo, copia o feedback e <b>envia para o Muse</b>. O texto copiado já começa com “para senhor smile”. 📤</p>
   <div class="fld"><label>Seu nome</label><input type="text" id="fbName" placeholder="Ex.: Fã do canal"></div>
   <div class="fld"><label>Tipo</label><select id="fbType"><option>💡 Ideia</option><option>🐛 Bug</option><option>❤️ Elogio</option><option>🎮 Outro</option></select></div>
-  <div class="fld"><label>Mensagem</label><textarea id="fbMsg" placeholder="Escreve aqui o que você achou do jogo..."></textarea></div>
+  <div class="fld"><label>Mensagem</label><textarea id="fbMsg" placeholder="Escreva aqui o que você quer no jogo ou o que está acontecendo"></textarea></div>
   <div class="row">
     <button class="mcbtn green" id="btnFbSend">📤 COMPARTILHAR FEEDBACK</button>
     <button class="mcbtn gray" id="btnFbCopy">📋 COPIAR TEXTO</button>
@@ -1962,20 +1962,22 @@ function buildCharCards(){
 }
 /* ---------- feedback ---------- */
 function feedbackText(){
- return 'Nome: '+($('fbName').value||'(sem nome)')+'\nTipo: '+$('fbType').value+
-   '\nPersonagem: '+charDef().name+' • Missão '+(Math.min(S.mission+1,20))+'/20 • Nível '+S.level+
-   '\n\nMensagem:\n'+$('fbMsg').value;
+ var msg=$('fbMsg').value.trim()||'[escreva aqui o que você quer no jogo ou o que está acontecendo]';
+ var nome=$('fbName').value.trim();
+ return 'para senhor smile\n'+msg+
+   '\n('+$('fbType').value+(nome?' • '+nome:'')+' • SmilePhantom RPG • '+charDef().name+' • Missão '+(Math.min(S.mission+1,20))+'/20 • Nível '+S.level+')'+
+   '\nEnvia para o Muse';
 }
 function bindFeedback(){
  $('btnFbSend').onclick=function(){
    if(!$('fbMsg').value.trim()){toast('✏️ Escreve sua mensagem primeiro!');return}
-   var txt='💬 Feedback SmilePhantom RPG — '+$('fbType').value+'\n'+feedbackText();
+   var txt=feedbackText();
    if(navigator.share){
      navigator.share({title:'Feedback SmilePhantom RPG',text:txt}).catch(function(){});
    }else $('btnFbCopy').click();};
  $('btnFbCopy').onclick=function(){
    var txt=feedbackText();
-   function done(){toast('📋 Feedback copiado! Cola onde quiser.')}
+   function done(){toast('📋 Feedback copiado! Envia para o Muse.')}
    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,function(){fallback()});
    else fallback();
    function fallback(){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);
