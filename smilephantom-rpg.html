@@ -552,17 +552,15 @@ function goFullscreenLandscape(){
  try{
    if(isFullscreen()){done();return}
    var el=document.documentElement;
-   var req=el.requestFullscreen||el.webkitRequestFullscreen;
+   var req=el.requestFullscreen||el.webkitRequestFullscreen||document.body.requestFullscreen||document.body.webkitRequestFullscreen;
    if(!req){fsFailed();return}
+   var target=el.requestFullscreen||el.webkitRequestFullscreen?el:document.body;
    var p=null;
-   try{p=el.requestFullscreen?req.call(el,{navigationUI:'hide'}):req.call(el)}catch(e){p=null}
-   if(p&&p.then){
-     p.then(done).catch(function(){
-       try{var p2=req.call(el);
-         if(p2&&p2.then)p2.then(done).catch(fsFailed);else setTimeout(done,150);
-       }catch(e2){fsFailed()}
-     });
-   }else setTimeout(done,150);
+   /* chamada simples, direto no toque: passar opções pode ser recusado
+      e a nova tentativa depois da recusa perde o toque do usuário */
+   try{p=req.call(target)}catch(e){p=null}
+   if(p&&p.then)p.then(done).catch(fsFailed);
+   else setTimeout(function(){if(isFullscreen())done();else fsFailed()},250);
  }catch(e){fsFailed()}
 }
 function toggleFullscreen(){
