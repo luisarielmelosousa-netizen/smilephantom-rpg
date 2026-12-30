@@ -87,6 +87,9 @@ body.lefty #btns{right:auto;left:calc(16px + env(safe-area-inset-left,0px))}
 @keyframes rot{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}
 @media (prefers-reduced-motion:reduce){#rotateHint .ph{animation:none}}
 @media (orientation:portrait) and (max-width:900px){body:not(.portrait-ok) #rotateHint{display:flex}}
+#fsPrompt{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:70;display:flex;align-items:center;gap:8px;max-width:96vw}
+#btnFsPrompt{font-size:13px;padding:15px 18px;white-space:nowrap}
+#btnFsPromptX{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(11,6,20,.85);color:#fff;font-size:17px;font-weight:900;cursor:pointer;font-family:inherit}
 .modal{position:fixed;inset:0;z-index:50;background:rgba(5,2,12,.74);display:flex;align-items:center;justify-content:center;padding:14px}
 .panel{background:var(--panel);border:3px solid #4c2f85;border-radius:16px;padding:13px 15px;width:min(560px,97vw);max-height:96dvh;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.6)}
 .panel h2{font-family:'Press Start 2P',monospace;font-size:13px;color:var(--gold);margin-bottom:8px;line-height:1.5}
@@ -140,6 +143,8 @@ body.lefty #btns{right:auto;left:calc(16px + env(safe-area-inset-left,0px))}
 .menulinks{gap:6px;margin-top:8px}
 .menulinks button{padding:8px 12px;font-size:12.5px;min-height:38px}
 #menu .foot{display:none}
+#topbtns{grid-template-columns:repeat(2,42px);gap:6px}
+#topbtns button{width:42px;height:42px}
 #objective{top:calc(154px + env(safe-area-inset-top,0px));max-width:94vw}
 #navArrow{top:calc(216px + env(safe-area-inset-top,0px))}
 #bossbar{top:calc(276px + env(safe-area-inset-top,0px))}}
@@ -192,7 +197,7 @@ body.lefty #btns{right:auto;left:calc(12px + env(safe-area-inset-left,0px))}
 .panel{max-height:100%;padding:9px 12px}
 #pauseModal .panel{width:min(520px,97vw)}
 #pauseModal .row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-#pauseModal #btnResume{grid-column:1/-1}
+#pauseModal #btnResume,#pauseModal #btnToMenu{grid-column:1/-1}
 #settingsModal .panel{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;width:min(640px,97vw)}
 #settingsModal h2,#settingsModal .row{grid-column:1/-1}
 #settingsModal label{font-size:12px}
@@ -275,6 +280,7 @@ body.lefty #btns{right:auto;left:calc(12px + env(safe-area-inset-left,0px))}
     <button id="btnSave" title="Salvar jogo">💾<small>Save</small></button>
     <button id="btnPause" title="Pausar">⏸️<small>Pause</small></button>
     <button id="btnCam" title="1ª / 3ª pessoa">👁️<small>Olho</small></button>
+    <button id="btnFsHud" title="Tela cheia (esconde a barra do navegador)">⛶<small>Tela</small></button>
   </div>
   <div id="joy"><div id="joyKnob"></div></div>
   <div id="btns">
@@ -310,6 +316,8 @@ body.lefty #btns{right:auto;left:calc(12px + env(safe-area-inset-left,0px))}
 
 <div id="rotateHint"><div class="ph">📱</div><h2 style="font-family:'Press Start 2P',monospace;font-size:15px;line-height:1.8">VIRE O CELULAR</h2><p style="font-weight:800;color:#e9d5ff">Esse jogo é em <b>paisagem</b> (deitado), em tela cheia 🎮<br>Vira o celular de lado pra jogar vendo tudo!</p><div class="rbtns"><button class="mcbtn green" id="btnRotateFs">⛶ TELA CHEIA E GIRAR</button><button class="mcbtn gray" id="btnPortraitOk">Jogar assim mesmo</button></div></div>
 
+<div id="fsPrompt" class="hidden"><button class="mcbtn green" id="btnFsPrompt">⛶ TOCA PRA TELA CHEIA</button><button id="btnFsPromptX" aria-label="Fechar aviso de tela cheia" title="Fechar">✕</button></div>
+
 <div class="modal hidden" id="pauseModal"><div class="panel">
   <h2>⏸️ PAUSADO</h2>
   <div class="row">
@@ -319,6 +327,7 @@ body.lefty #btns{right:auto;left:calc(12px + env(safe-area-inset-left,0px))}
     <button class="mcbtn gray" data-open="shopModal">🛒 LOJA DE ARMAS</button>
     <button class="mcbtn gray" data-open="settingsModal">⚙️ CONFIGURAÇÕES</button>
     <button class="mcbtn gray" data-open="feedbackModal">💬 FEEDBACK</button>
+    <button class="mcbtn gray" id="btnFsPause">⛶ TELA CHEIA</button>
     <button class="mcbtn gray" id="btnToMenu">🏠 MENU PRINCIPAL</button>
   </div>
 </div></div>
@@ -345,12 +354,12 @@ body.lefty #btns{right:auto;left:calc(12px + env(safe-area-inset-left,0px))}
 
 <div class="modal hidden" id="feedbackModal"><div class="panel">
   <h2>💬 FEEDBACK</h2>
-  <p>Manda sua ideia, elogio ou bug pro SmilePhantom! Vai direto pro e-mail dele. 📧</p>
+  <p>Manda sua ideia, elogio ou bug pro SmilePhantom! Compartilha daqui ou copia o texto e cola nos comentários do canal. 📤</p>
   <div class="fld"><label>Seu nome</label><input type="text" id="fbName" placeholder="Ex.: Fã do canal"></div>
   <div class="fld"><label>Tipo</label><select id="fbType"><option>💡 Ideia</option><option>🐛 Bug</option><option>❤️ Elogio</option><option>🎮 Outro</option></select></div>
   <div class="fld"><label>Mensagem</label><textarea id="fbMsg" placeholder="Escreve aqui o que você achou do jogo..."></textarea></div>
   <div class="row">
-    <button class="mcbtn green" id="btnFbSend">📧 ENVIAR FEEDBACK</button>
+    <button class="mcbtn green" id="btnFbSend">📤 COMPARTILHAR FEEDBACK</button>
     <button class="mcbtn gray" id="btnFbCopy">📋 COPIAR TEXTO</button>
     <button class="mcbtn gray" data-close>FECHAR</button>
   </div>
@@ -358,8 +367,8 @@ body.lefty #btns{right:auto;left:calc(12px + env(safe-area-inset-left,0px))}
 
 <div class="modal hidden" id="helpModal"><div class="panel">
   <h2>❓ COMO JOGAR</h2>
-  <p>📱 Jogue <b>deitado (paisagem)</b> em tela cheia: ao tocar em JOGAR ele gira sozinho. 🕹️ <b>Joystick</b> anda • arraste o dedo na tela pra olhar. ⚔️ <b>ATACAR</b> bate • ✨ <b>PODER</b> especial • ⬆️ pula • 💬 conversa.</p>
-  <p>🧭 A <b>seta dourada</b> mostra a missão; o botão no canto esquerdo liga/desliga. 👁️ 1ª/3ª pessoa • 🛒 loja • 💾 salva (carrega no menu).</p>
+  <p>📱 Jogue <b>deitado (paisagem)</b> em tela cheia: ao tocar em JOGAR ele gira sozinho, e ao girar o celular ele tenta entrar em tela cheia sozinho — se o navegador pedir um toque, aparece o botão <b>⛶ TOCA PRA TELA CHEIA</b>. 🕹️ <b>Joystick</b> anda • arraste o dedo na tela pra olhar. ⚔️ <b>ATACAR</b> bate • ✨ <b>PODER</b> especial • ⬆️ pula • 💬 conversa.</p>
+  <p>🧭 A <b>seta dourada</b> mostra a missão; o botão no canto esquerdo liga/desliga. 👁️ 1ª/3ª pessoa • 🛒 loja • 💾 salva (carrega no menu) • ⛶ <b>Tela</b> volta pra tela cheia se você sair dela.</p>
   <p>💻 PC: WASD anda, mouse olha, Espaço pula, J ataca, K poder, F usa, V câmera.</p>
   <p>🏰 A <b>Torre de Pedra</b> é grande e dá pra <b>entrar dentro</b> dela pela porta — tem baú de tesouro lá dentro! ⚔️ Sua espada aparece na mão e cada personagem tem um poder com efeito próprio.</p>
   <p>👹 Complete 19 missões pra abrir o Portal Sombrio e lutar contra o Boss Korgath!</p>
@@ -398,7 +407,6 @@ body.lefty #btns{right:auto;left:calc(12px + env(safe-area-inset-left,0px))}
 
 <script>
 'use strict';
-var FEEDBACK_EMAIL='luisarielmelosousa@gmail.com';
 var CHARACTERS=[
  {id:'smile',name:'SmilePhantom',desc:'O herói mascarado',power:'Explosão Fantasma',hp:120,speed:8.2,dmg:16,powDmg:42,powCd:6,skin:0xffffff,hair:0x111111,shirt:0x1c1c28,pants:0x2a2a3a,accent:0xa855f7,face:'mask',hat:'top'},
  {id:'eclipse',name:'Eclipse',desc:'O fantasma sombrio',power:'Nova Sombria',hp:105,speed:9.0,dmg:18,powDmg:52,powCd:7,skin:0x2a1745,hair:0x12081f,shirt:0x2d1b4e,pants:0x1a0f2e,accent:0xc084fc,face:'ghost',hat:'none',ghost:true},
@@ -469,6 +477,35 @@ function saveSettings(){try{localStorage.setItem('sp_rpg_settings',JSON.stringif
 var S={playing:false,paused:false,charIdx:0,hp:120,maxHp:120,coins:0,xp:0,level:1,mission:0,progress:0,arrowOn:true,weapon:0,ownedWeapons:[0],up:{hp:0,pow:0,spd:0,regen:0},kills:0,won:false,freeRoam:false,powReadyAt:0,buffUntil:0,startedAt:Date.now()};
 /* ---------- paisagem + tela cheia ---------- */
 var lastW=0,lastH=0,rotatePaused=false;
+var wasLandscape=innerWidth>innerHeight,fsPromptDismissed=false,fsWarnedAt=0;
+function isFullscreen(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+function isTouchDevice(){return window.matchMedia('(pointer: coarse)').matches||'ontouchstart' in window}
+function syncFullscreenBtns(){
+ var on=isFullscreen();
+ var hud=$('btnFsHud');if(hud){hud.innerHTML='⛶<small>'+(on?'Sair':'Tela')+'</small>';
+   hud.title=on?'Sair da tela cheia':'Tela cheia (esconde a barra do navegador)'}
+ var pause=$('btnFsPause');if(pause)pause.textContent=on?'⛶ SAIR DA TELA CHEIA':'⛶ TELA CHEIA';
+ var menu=$('btnFullscreen');if(menu)menu.textContent=on?'⛶ Sair da tela cheia':'⛶ Tela cheia';
+ if(on)hideFsPrompt();
+}
+function showFsPrompt(){
+ if(isFullscreen()||fsPromptDismissed||document.hidden)return;
+ if(innerWidth<=innerHeight||!isTouchDevice())return;
+ if(typeof anyModalOpen==='function'&&anyModalOpen())return;
+ var p=$('fsPrompt');if(p)p.classList.remove('hidden');
+}
+function hideFsPrompt(){var p=$('fsPrompt');if(p)p.classList.add('hidden')}
+function onRotatedToLandscape(){
+ /* girou o celular pra paisagem: tenta tela cheia sozinho na hora.
+    Se o navegador exigir um toque, aparece o botão grande pra entrar. */
+ fsPromptDismissed=false;
+ if(isFullscreen()||document.hidden||!isTouchDevice()){hideFsPrompt();return}
+ if(typeof anyModalOpen==='function'&&anyModalOpen())return;
+ var ae=document.activeElement;
+ if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;
+ goFullscreenLandscape();
+ setTimeout(showFsPrompt,500);
+}
 function resizeGame(){
  lastW=innerWidth;lastH=innerHeight;
  if(!camera||!renderer)return;
@@ -484,6 +521,11 @@ function updateOrientation(){
    rotatePaused=false;
    if(S.playing&&!anyModalOpen())S.paused=false;
  }
+ var landscapeNow=innerWidth>innerHeight;
+ var rotatedToLandscape=!wasLandscape&&landscapeNow;
+ wasLandscape=landscapeNow;
+ if(rotatedToLandscape)onRotatedToLandscape();
+ else if(!landscapeNow)hideFsPrompt();
  resizeGame();
 }
 function lockLandscape(){
@@ -494,21 +536,41 @@ function lockLandscape(){
    }
  }catch(e){}
 }
+function fsFailed(){
+ /* navegador bloqueou (sem toque, iframe sem permissão ou iPhone):
+    no celular em paisagem mostra o botão grande; no PC avisa onde tocar */
+ lockLandscape();syncFullscreenBtns();
+ if(isTouchDevice()&&innerWidth>innerHeight){showFsPrompt();return}
+ if(S.playing&&innerWidth>innerHeight&&Date.now()-fsWarnedAt>20000){
+   fsWarnedAt=Date.now();
+   setTimeout(function(){if(S.playing&&!isFullscreen())toast('⛶ Toca no botão Tela (canto de cima) pra esconder a barra do navegador')},600);
+ }
+}
 function goFullscreenLandscape(){
- function done(){lockLandscape();setTimeout(resizeGame,80);setTimeout(resizeGame,350);setTimeout(updateOrientation,400)}
+ function done(){lockLandscape();syncFullscreenBtns();hideFsPrompt();
+   setTimeout(resizeGame,80);setTimeout(resizeGame,350);setTimeout(updateOrientation,400)}
  try{
-   if(document.fullscreenElement||document.webkitFullscreenElement){done();return}
+   if(isFullscreen()){done();return}
    var el=document.documentElement;
    var req=el.requestFullscreen||el.webkitRequestFullscreen;
-   if(!req){lockLandscape();return}
+   if(!req){fsFailed();return}
    var p=null;
-   try{p=req.call(el,{navigationUI:'hide'})}catch(e){p=null}
+   try{p=el.requestFullscreen?req.call(el,{navigationUI:'hide'}):req.call(el)}catch(e){p=null}
    if(p&&p.then){
      p.then(done).catch(function(){
-       try{var p2=req.call(el);if(p2&&p2.then)p2.then(done).catch(function(){});else setTimeout(done,150)}catch(e2){}
+       try{var p2=req.call(el);
+         if(p2&&p2.then)p2.then(done).catch(fsFailed);else setTimeout(done,150);
+       }catch(e2){fsFailed()}
      });
    }else setTimeout(done,150);
- }catch(e){lockLandscape()}
+ }catch(e){fsFailed()}
+}
+function toggleFullscreen(){
+ sndCoin();
+ if(isFullscreen()){
+   try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}
+   setTimeout(syncFullscreenBtns,150);
+ }else goFullscreenLandscape();
 }
 function charDef(){return CHARACTERS[S.charIdx]}
 function xpNeed(){return 100+(S.level-1)*70}
@@ -627,8 +689,8 @@ function initThree(){
  lastW=innerWidth;lastH=innerHeight;
  addEventListener('resize',updateOrientation);
  addEventListener('orientationchange',function(){setTimeout(updateOrientation,60);setTimeout(updateOrientation,300)});
- document.addEventListener('fullscreenchange',function(){setTimeout(updateOrientation,60);setTimeout(resizeGame,300)});
- document.addEventListener('webkitfullscreenchange',function(){setTimeout(updateOrientation,60)});
+ document.addEventListener('fullscreenchange',function(){syncFullscreenBtns();setTimeout(updateOrientation,60);setTimeout(resizeGame,300)});
+ document.addEventListener('webkitfullscreenchange',function(){syncFullscreenBtns();setTimeout(updateOrientation,60)});
  if(window.visualViewport)visualViewport.addEventListener('resize',resizeGame);
 }
 function applyQuality(){if(!renderer)return;var q=settings.quality;
@@ -1765,8 +1827,9 @@ function loadGame(useSavedChar){
  return true;
 }
 function enterGame(){
- /* celular/tablet: entra em tela cheia e trava em paisagem (se o aparelho deixar) */
- if(window.matchMedia('(pointer: coarse)').matches||innerWidth<=1024)goFullscreenLandscape();
+ /* ao entrar no jogo: tela cheia de verdade (some a barra do navegador
+    e o aviso da página) e trava em paisagem, se o aparelho deixar */
+ goFullscreenLandscape();
  $('menu').classList.add('hidden');$('hud').classList.remove('hidden');
  document.body.classList.add('playing');S.playing=true;S.paused=false;updateWeaponVisual();
  updateOrientation();
@@ -1833,7 +1896,7 @@ function bindSettings(){
 }
 /* ---------- modais ---------- */
 function anyModalOpen(){return !!document.querySelector('.modal:not(.hidden)')}
-function openModal(id){$(id).classList.remove('hidden');if(S.playing)S.paused=true;
+function openModal(id){hideFsPrompt();$(id).classList.remove('hidden');if(S.playing)S.paused=true;
  if(id==='missionsModal')renderMissionList();if(id==='shopModal')renderShop()}
 function closeModal(el){el.classList.add('hidden');
  if(S.playing&&!anyModalOpen())S.paused=false}
@@ -1906,10 +1969,10 @@ function feedbackText(){
 function bindFeedback(){
  $('btnFbSend').onclick=function(){
    if(!$('fbMsg').value.trim()){toast('✏️ Escreve sua mensagem primeiro!');return}
-   var url='mailto:'+FEEDBACK_EMAIL+'?subject='+encodeURIComponent('💬 Feedback SmilePhantom RPG — '+$('fbType').value)+
-     '&body='+encodeURIComponent(feedbackText());
-   var a=document.createElement('a');a.href=url;document.body.appendChild(a);a.click();document.body.removeChild(a);
-   toast('📧 Abrindo seu e-mail pra enviar o feedback!')};
+   var txt='💬 Feedback SmilePhantom RPG — '+$('fbType').value+'\n'+feedbackText();
+   if(navigator.share){
+     navigator.share({title:'Feedback SmilePhantom RPG',text:txt}).catch(function(){});
+   }else $('btnFbCopy').click();};
  $('btnFbCopy').onclick=function(){
    var txt=feedbackText();
    function done(){toast('📋 Feedback copiado! Cola onde quiser.')}
@@ -1946,12 +2009,12 @@ function wireUI(){
  $('btnWinMenu').onclick=exitToMenu;
  $('btnPortraitOk').onclick=function(){document.body.classList.add('portrait-ok');updateOrientation()};
  $('btnRotateFs').onclick=function(){sndCoin();goFullscreenLandscape()};
- $('btnFullscreen').onclick=function(){
-   sndCoin();
-   if(document.fullscreenElement||document.webkitFullscreenElement){
-     try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}
-   }else goFullscreenLandscape();
- };
+ $('btnFullscreen').onclick=toggleFullscreen;
+ $('btnFsHud').onclick=toggleFullscreen;
+ $('btnFsPause').onclick=toggleFullscreen;
+ $('btnFsPrompt').onclick=function(){sndCoin();hideFsPrompt();goFullscreenLandscape()};
+ $('btnFsPromptX').onclick=function(){fsPromptDismissed=true;hideFsPrompt()};
+ syncFullscreenBtns();
  bindSettings();bindFeedback();
 }
 /* ---------- loop principal ---------- */
